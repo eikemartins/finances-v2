@@ -3,7 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Alerts } from "./components/Alerts";
 import { BudgetModal, Budgets } from "./components/Budgets";
 import { Categories } from "./components/Categories";
-import { Button, Chip } from "./components/ui";
+import { Button, Chip, Card } from "./components/ui";
 import { ItemModal, type DeleteScope, type ItemDraft } from "./components/ItemModal";
 import { ItemsTable } from "./components/ItemsTable";
 import { Login } from "./components/Login";
@@ -242,33 +242,27 @@ function Finances({ email }: { email: string }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Cash flow</h1>
-            <p className="text-sm text-text-2">{MO_PT[m]} de {y}</p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Button variant="secondary" onClick={() => shift(-1)} aria-label="Mês anterior">←</Button>
-            <Button variant="secondary" onClick={() => { setY(new Date().getFullYear()); setM(new Date().getMonth()); }}>Hoje</Button>
-            <Button variant="secondary" onClick={() => shift(1)} aria-label="Próximo mês">→</Button>
-          </div>
-        </div>
-
+      <main className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         {!ready ? (
-          <p className="py-16 text-center text-sm text-text-2">Carregando seus dados…</p>
+          <p className="col-span-full py-16 text-center text-sm text-text-2">Carregando seus dados…</p>
         ) : (
           <>
-            <Summary data={data} y={y} m={m} />
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="space-y-6 lg:col-span-2">
-                <ItemsTable data={data} sec="rec" y={y} m={m} onToggle={toggle} onEdit={openEdit} onAdd={openNew} />
-                <ItemsTable data={data} sec="desp" y={y} m={m} onToggle={toggle} onEdit={openEdit} onAdd={openNew} />
-              </div>
-              <div>
-                <Budgets data={data} y={y} m={m} onOpen={(o) => setBudget({ open: true, orca: o })} />
-              </div>
-            </div>
+            <aside className="space-y-4 lg:sticky lg:top-20">
+              <Card className="flex items-center justify-between p-3">
+                <Button variant="ghost" onClick={() => shift(-1)} aria-label="Mês anterior">←</Button>
+                <div className="text-center">
+                  <p className="text-sm font-medium">{MO_PT[m]} {y}</p>
+                  <button onClick={() => { setY(new Date().getFullYear()); setM(new Date().getMonth()); }} className="text-[11px] text-text-2 hover:text-text">Voltar para hoje</button>
+                </div>
+                <Button variant="ghost" onClick={() => shift(1)} aria-label="Próximo mês">→</Button>
+              </Card>
+              <Summary data={data} y={y} m={m} />
+              <Budgets data={data} y={y} m={m} onOpen={(o) => setBudget({ open: true, orca: o })} />
+            </aside>
+            <section className="min-w-0 space-y-6">
+              <ItemsTable data={data} sec="desp" y={y} m={m} onToggle={toggle} onEdit={openEdit} onAdd={openNew} />
+              <ItemsTable data={data} sec="rec" y={y} m={m} onToggle={toggle} onEdit={openEdit} onAdd={openNew} />
+            </section>
           </>
         )}
       </main>

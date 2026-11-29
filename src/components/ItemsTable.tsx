@@ -43,18 +43,18 @@ export function ItemsTable({ data, sec, y, m, onToggle, onEdit, onAdd }: {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
-        <div>
+      <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
+        <div className="mr-auto">
           <h2 className="text-sm font-medium">{isDesp ? "Despesas" : "Receitas"}</h2>
-          <p className="text-[11px] text-text-2">{isDesp ? "Total" : "Total"} {filter === "all" ? "" : `· ${FILTERS.find((f) => f[0] === filter)?.[1]}`}: <Amount value={fmtBRL(total)} className="text-xs" /></p>
+          <p className="text-[11px] text-text-2">Total{filter === "all" ? "" : ` · ${FILTERS.find((f) => f[0] === filter)?.[1]}`}: <Amount value={fmtBRL(total)} className="text-xs" /></p>
         </div>
-        <div className="flex items-center gap-2">
-          <Input placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} className="h-8 w-40" />
+        <div className="flex flex-wrap gap-1.5">
+          {FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Input placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} className="h-8 min-w-0 flex-1 sm:w-40 sm:flex-none" />
           <Button onClick={() => onAdd(sec)}>{isDesp ? "Nova despesa" : "Nova receita"}</Button>
         </div>
-      </div>
-      <div className="flex gap-1.5 border-b border-border px-4 py-2.5">
-        {FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
       </div>
 
       {rows.length === 0 ? (
